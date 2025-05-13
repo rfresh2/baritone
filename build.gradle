@@ -24,19 +24,7 @@ allprojects {
         archivesName = rootProject.archives_base_name
     }
 
-    def vers = ""
-    try {
-        vers = 'git describe --always --tags --first-parent --dirty'.execute().text.trim()
-    } catch (Exception e) {
-        println "Version detection failed: " + e
-    }
-    if (!vers.startsWith("v")) {
-        println "using version number: " + rootProject.mod_version
-        version = rootProject.mod_version
-    } else {
-        version = vers.substring(1)
-        println "Detected version " + version
-    }
+    version = rootProject.minecraft_version
     group = rootProject.maven_group
 
     java {
@@ -100,6 +88,22 @@ allprojects {
         def targetVersion = project.java_version.toInteger()
         if (JavaVersion.current().isJava9Compatible()) {
             it.options.release = targetVersion
+        }
+    }
+
+    publishing {
+        repositories {
+            maven {
+                name = "releases"
+                url = "https://maven.2b2t.vc/releases"
+                credentials {
+                    username = providers.environmentVariable("MAVEN_DEPLOY_USER").orNull
+                    password = providers.environmentVariable("MAVEN_DEPLOY_PASSWORD").orNull
+                }
+                authentication {
+                    create("basic", BasicAuthentication)
+                }
+            }
         }
     }
 }
