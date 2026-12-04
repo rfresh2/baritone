@@ -19,12 +19,12 @@ package baritone.launch.mixins;
 
 import baritone.api.BaritoneAPI;
 import baritone.api.event.events.TabCompleteEvent;
-import com.mojang.brigadier.ParseResults;
 import com.mojang.brigadier.context.StringRange;
 import com.mojang.brigadier.suggestion.Suggestion;
 import com.mojang.brigadier.suggestion.Suggestions;
 import net.minecraft.client.gui.components.CommandSuggestions;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.commands.SuggestionBox;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -46,14 +46,14 @@ public class MixinCommandSuggestionHelper {
 
     @Shadow
     @Final
-    EditBox input;
+    private EditBox input;
 
     @Shadow
     @Final
     private List<String> commandUsage;
 
     @Shadow
-    private ParseResults currentParse;
+    private SuggestionBox.Result currentParse;
 
     @Shadow
     private CompletableFuture<Suggestions> pendingSuggestions;
@@ -62,7 +62,7 @@ public class MixinCommandSuggestionHelper {
     private CommandSuggestions.SuggestionsList suggestions;
 
     @Shadow
-    boolean keepSuggestions;
+    private boolean keepSuggestions;
 
     @Inject(
             method = "updateCommandInfo",
