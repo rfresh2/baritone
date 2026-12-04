@@ -19,16 +19,16 @@ package baritone.launch.mixins;
 
 import baritone.api.BaritoneAPI;
 import baritone.api.IBaritone;
-import baritone.api.Settings;
 import baritone.api.event.events.RotationMoveEvent;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.material.Fluid;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.Group;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
@@ -91,30 +91,13 @@ public class MixinEntity {
         }
     }
 
-    @Redirect(
-            method = "updateSwimming",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/world/entity/Entity;isUnderWater()Z"
-            )
-    )
-    // With LexForge both redirectors will fire. The results of both calls are or-ed and
-    // we do the same in both redirects, so this is correct, albeit a bit silly.
-    @Group(name="allowSwimStart", min=1, max=2)
-    private boolean allowSwimStart(Entity self) {
-        return overrideAllowSimming(self) || self.isUnderWater();
-    }
-
-    @Redirect(
-            method = "updateSwimming",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/world/entity/Entity;canStartSwimming()Z"
-            )
-    )
-    @Group(name="allowSwimStart")
-    private boolean allowSwimStartNeo(Entity self) throws Throwable {
-        return overrideAllowSimming(self) || (boolean) CAN_START_SWIMMING.invokeExact(self);
+    @Redirect(method = "updateSwimming", at = @At(
+        value = "INVOKE",
+        target = "Lnet/minecraft/world/entity/Entity;isEyeInFluid(Lnet/minecraft/tags/TagKey;)Z"
+    ))
+    private boolean allowStartSwimmingIsEyeInWater(final Entity instance, final TagKey<Fluid> type) throws Throwable {
+        // todo: validate what neo does when 26.4 released
+        return overrideAllowSimming(instance);
     }
 
     @Unique
